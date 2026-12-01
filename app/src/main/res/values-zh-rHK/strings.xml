@@ -21,7 +21,7 @@
     <string name="today_at_time_fmt">"今天 <xliff:g id="TIME_INTERVAL">%s</xliff:g>"</string>
     <string name="tomorrow_at_time_fmt">"明天 <xliff:g id="TIME_INTERVAL">%s</xliff:g>"</string>
     <string name="date_time_fmt">"<xliff:g id="DATE">%1$s</xliff:g> <xliff:g id="TIME_INTERVAL">%2$s</xliff:g>"</string>
-    <string name="no_title_label">(無標題)</string>
+    <string name="no_title_label">（無標題）</string>
     <string name="no_reminder_label">無</string>
     <string name="no_snooze_label">無</string>
     <plurals name="Nminutes">
@@ -36,9 +36,13 @@
     <plurals name="Ndays">
         <item quantity="other"><xliff:g id="COUNT">%d</xliff:g> 天</item>
     </plurals>
+    <plurals name="Nweeks">
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> 週</item>
+    </plurals>
     <plurals name="weekN">
         <item quantity="other">第 <xliff:g id="count">%d</xliff:g> 週</item>
     </plurals>
+    <string name="calendar_refresh">"重新整理"</string>
     <string name="show_day_view">"顯示天"</string>
     <string name="agenda_view">"待辦事項"</string>
     <string name="day_view">"天"</string>
@@ -48,15 +52,20 @@
     <string name="event_create">"新增活動"</string>
     <string name="event_edit">"編輯活動"</string>
     <string name="event_delete">"刪除活動"</string>
+    <string name="share_label">分享</string>
     <string name="goto_today">"今天"</string>
+    <string name="goto_date">跳轉到\u2026</string>
     <string name="menu_preferences">"設定"</string>
+    <string name="menu_info">資訊</string>
     <string name="search">"搜尋"</string>
     <string name="hide_controls">"隱藏控制介面"</string>
     <string name="show_controls">"顯示控制介面"</string>
+    <string name="view_settings">"檢視設定"</string>
     <string name="select_synced_calendars_button">要同步處理的日曆</string>
     <string name="hint_what">"活動名稱"</string>
     <string name="hint_where">"位置"</string>
     <string name="hint_description">"說明"</string>
+    <string name="hint_url">"URL"</string>
     <string name="hint_attendees">"邀請對象"</string>
     <string name="creating_event">"已建立活動。"</string>
     <string name="saving_event">"已儲存活動。"</string>
@@ -68,8 +77,8 @@
     <string name="rsvp_declined">"已回覆不參加。"</string>
     <string name="create_event_dialog_save">儲存</string>
     <string name="alert_title">日曆通知</string>
-    <string name="foreground_notification_channel_description">內部同步所需的通知。您可以安全地隱藏此頻道。
-</string>
+    <string name="foreground_notification_channel_name">背景工作</string>
+    <string name="foreground_notification_channel_description">內部同步所需的通知。您可以安全地隱藏此頻道。</string>
     <string name="event_info_title">檢視活動</string>
     <string name="event_info_title_invite">會議邀請</string>
     <string name="edit_event_all_day_label">整天</string>
@@ -118,6 +127,7 @@
     <string name="edit_event_label">"詳情"</string>
     <string name="edit_label">"編輯"</string>
     <string name="delete_label">"刪除"</string>
+    <string name="duplicate_label">複製</string>
     <string name="save_label">完成</string>
     <string name="discard_label">取消</string>
     <string name="dismiss_all_label">"全部關閉"</string>
@@ -130,13 +140,13 @@
     <plurals name="daily">
         <item quantity="other">每 <xliff:g id="NUMBER">%d</xliff:g> 天</item>
     </plurals>
-    <string name="every_weekday">"每週的工作日 (星期一至五)"</string>
+    <string name="every_weekday">"每週的工作日（星期一至五）"</string>
     <plurals name="weekly">
         <item quantity="other">每 <xliff:g id="NUMBER">%1$d</xliff:g> 星期 (逢<xliff:g id="DAYS_OF_WEEK">%2$s</xliff:g>)</item>
     </plurals>
     <string name="monthly">每月</string>
     <string name="yearly_plain">每年</string>
-    <string name="custom" product="default">"自訂 (無法在手機上自訂)"</string>
+    <string name="custom" product="default">"自訂（無法在手機上自訂）"</string>
     <string name="modify_event">僅更改此活動</string>
     <string name="modify_all">更改所有重複的活動</string>
     <string name="modify_all_following">更改此活動及所有未來活動</string>
@@ -147,6 +157,10 @@
     <string name="change_response_title">更改回應</string>
     <string name="preferences_title">"設定"</string>
     <string name="preferences_general_title">日曆檢視設定</string>
+    <string name="preferences_month_view_portrait">按月檢視（縱向）</string>
+    <string name="preferences_month_view_landscape">按月檢視（橫向）</string>
+    <string name="preferences_theme">主題</string>
+    <string name="preferences_system_theme">系統預設值</string>
     <string name="preferences_reminder_title">通知與提醒</string>
     <string name="preferences_hide_declined_title">隱藏已拒絕的活動</string>
     <string name="display_options">顯示選項</string>
@@ -154,6 +168,8 @@
     <string name="display_location">顯示位置</string>
     <string name="preferences_week_start_day_title">一週起始日</string>
     <string name="preferences_week_start_day_dialog">一週起始日</string>
+    <string name="preferences_days_per_week_title">每週日數</string>
+    <string name="preferences_days_per_week_dialog">每週日數</string>
     <string name="preferences_clear_search_history_title">清除搜尋記錄</string>
     <string name="preferences_clear_search_history_summary">移除您的所有搜尋記錄</string>
     <string name="search_history_cleared">已清除搜尋記錄。</string>
@@ -204,7 +220,7 @@
     <string name="accessibility_reminder_showmeas">將我顯示為</string>
     <string name="accessibility_reminder_privacy">私隱設定</string>
     <string name="day_view_new_event_hint">+ 新活動</string>
-    <string name="template_announce_item_index">第 <xliff:g id="ITEM_INDEX">%1$s</xliff:g> 項活動 (共 <xliff:g id="ITEM_COUNT">%2$s</xliff:g> 項)</string>
+    <string name="template_announce_item_index">第 <xliff:g id="ITEM_INDEX">%1$s</xliff:g> 項活動（共 <xliff:g id="ITEM_COUNT">%2$s</xliff:g> 項）</string>
     <plurals name="Nevents">
         <item quantity="other"><xliff:g id="COUNT">%d</xliff:g> 項活動</item>
     </plurals>
@@ -230,7 +246,7 @@
     <string name="recurrence_end_date">直至 <xliff:g id="DATE">%s</xliff:g></string>
     <string name="recurrence_end_count_label">重複幾次</string>
     <plurals name="recurrence_end_count">
-        <item quantity="other"><xliff:g id="EVENT_COUNT">%d</xliff:g>的活動</item>
+        <item quantity="other">重複 <xliff:g id="event_count">%d</xliff:g> 次</item>
     </plurals>
     <string name="acessibility_recurrence_choose_end_date_description">更改結束日期</string>
     <string name="user_rejected_calendar_write_permission">日曆需要日曆讀寫權限才能正常運作，請再試一次。</string>
@@ -250,11 +266,13 @@
     <string name="one_and_a_half_hours">1.5 小時</string>
     <string name="two_hours">2 小時</string>
     <string name="cal_share_intent_title">傳送活動至：</string>
+    <string name="cal_export_event_sdcard_title">匯出到 SD 卡</string>
     <string name="cal_export_succ_msg">已成功匯出活動：%1$s</string>
     <string name="cal_import_menu_title">匯入活動</string>
     <string name="cal_nothing_to_import">沒有可匯入的活動</string>
     <string name="cal_pick_ics">選擇要匯入的檔案</string>
     <string name="show_time_no">不要顯示時間</string>
+    <string name="show_time_start_end">開始和結束時間</string>
     <string name="preferences_calendar_no_display_name">未命名的日曆</string>
     <string name="preferences_calendar_account">%1$s 帳戶</string>
     <string name="preferences_calendar_account_local">離線日曆</string>
