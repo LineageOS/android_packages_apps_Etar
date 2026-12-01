@@ -346,7 +346,7 @@
     <string name="preferences_list_add_offline_button">Təqvim əlavə et</string>
     <string name="preferences_list_add_offline_name">Ad</string>
     <string name="preferences_list_add_offline_cancel">İmtina</string>
-    <string name="preferences_menu_about">Təqvim Haqqında</string>
+    <string name="preferences_menu_about">Təqvim barədə</string>
     <string name="offline_account_name">Xətdən Kənar Təqvim</string>
     <string name="after_start_of_event">tədbir başlayandan sonra</string>
     <string name="preferences_do_not_check_battery_optimization">Batareya optimallaşdırmasını yoxlama</string>
