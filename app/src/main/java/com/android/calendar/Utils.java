@@ -42,6 +42,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.CalendarContract;
 import android.provider.CalendarContract.Calendars;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -116,6 +117,8 @@ public class Utils {
     public static final int MONDAY_BEFORE_JULIAN_EPOCH = EPOCH_JULIAN_DAY - 3;
     public static final int DECLINED_EVENT_ALPHA = 0x66;
     public static final int DECLINED_EVENT_TEXT_ALPHA = 0xC0;
+    // Opacity applied to events with status "tentative" (background and text alike).
+    public static final int TENTATIVE_EVENT_ALPHA = 0x99;
     public static final int YEAR_MIN = 1970;
     public static final int YEAR_MAX = 2036;
     public static final String KEY_QUICK_RESPONSES = "preferences_quick_responses";
@@ -135,7 +138,6 @@ public class Utils {
     private static final float SATURATION_ADJUST = 1.3f;
     private static final float INTENSITY_ADJUST = 0.8f;
     private static final TimeZoneUtils mTZUtils = new TimeZoneUtils(SHARED_PREFS_NAME);
-    private static final Pattern mWildcardPattern = Pattern.compile("^.*$");
 
     private static final float BRIGHTNESS_THRESHOLD = 130;
     private static final float ADAPTIVE_DARK_TEXT_ALPHA_FACTOR = 0.7f;
@@ -991,6 +993,29 @@ public class Utils {
      * @param eventColor
      * @return
      */
+    /**
+     * Reads an event status column. A missing (NULL) status is treated as
+     * {@link CalendarContract.Events#STATUS_CONFIRMED}, since {@link Cursor#getInt} would
+     * otherwise return 0, which is {@link CalendarContract.Events#STATUS_TENTATIVE}.
+     */
+    public static int getEventStatus(Cursor cursor, int columnIndex) {
+        if (cursor.isNull(columnIndex)) {
+            return CalendarContract.Events.STATUS_CONFIRMED;
+        }
+        return cursor.getInt(columnIndex);
+    }
+
+    /**
+     * Scales the given alpha value for events with status "tentative"; other statuses keep
+     * the given alpha.
+     */
+    public static int getEventStatusAlpha(int status, int alpha) {
+        if (status == CalendarContract.Events.STATUS_TENTATIVE) {
+            return alpha * TENTATIVE_EVENT_ALPHA / 0xff;
+        }
+        return alpha;
+    }
+
     public static int getAdaptiveTextColor(Context context, int color, int eventColor) {
         if (Utils.getSharedPreference(context, GeneralPreferences.KEY_REAL_EVENT_COLORS, false)) {
             if (Utils.getBrightnessFromColor(eventColor) > BRIGHTNESS_THRESHOLD) {
@@ -1924,7 +1949,7 @@ public class Utils {
             spanText = SpannableString.valueOf(text);
             // If lastDitchGeo is true, default the entire string to geo.
             if (lastDitchGeo && !text.isEmpty()) {
-                Linkify.addLinks(spanText, mWildcardPattern, "geo:0,0?q=");
+                addGeoLink(spanText);
             }
             return spanText;
         }
@@ -2031,10 +2056,19 @@ public class Utils {
             if (Log.isLoggable(TAG, Log.VERBOSE)) {
                 Log.v(TAG, "No linkification matches, using geo default");
             }
-            Linkify.addLinks(spanText, mWildcardPattern, "geo:0,0?q=");
+            addGeoLink(spanText);
         }
 
         return spanText;
+    }
+
+    private static void addGeoLink(Spannable text) {
+        // Preserve the displayed address, including line breaks, but search for it as one query.
+        String query = text.toString().replaceAll("\\r\\n|\\r|\\n", " ").trim();
+        if (!query.isEmpty()) {
+            URLSpan span = new URLSpan("geo:0,0?q=" + Uri.encode(query));
+            text.setSpan(span, 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
     }
 
     private static int indexFirstNonWhitespaceChar(CharSequence str) {

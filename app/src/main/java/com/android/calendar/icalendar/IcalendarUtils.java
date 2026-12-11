@@ -37,6 +37,9 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 /**
@@ -45,6 +48,23 @@ import java.util.TimeZone;
 public class IcalendarUtils {
 
     private static final String INVITE_FILE_NAME = "invite";
+
+    public static Map<String, String> parseParameters(String paramStr) {
+        Map<String, String> params = new HashMap<>();
+        if (paramStr == null || paramStr.isEmpty()) {
+            return params;
+        }
+        String[] parts = paramStr.split(";");
+        for (String part : parts) {
+            int eq = part.indexOf('=');
+            if (eq != -1) {
+                String key = part.substring(0, eq).trim().toUpperCase(Locale.US);
+                String val = part.substring(eq + 1).trim().replace("\"", "");
+                params.put(key, val);
+            }
+        }
+        return params;
+    }
 
     public static String uncleanseString(CharSequence sequence) {
         if (sequence == null) return null;
@@ -310,6 +330,44 @@ public class IcalendarUtils {
         vAttendee.mEmail = attendee.mEmail;
 
         event.addAttendee(vAttendee);
+    }
+
+    /**
+     * Maps an iCalendar STATUS value to the corresponding {@link CalendarContract.Events}
+     * status constant.
+     *
+     * @return the event status, or -1 if the value is missing or unknown
+     */
+    public static int statusFromIcal(String status) {
+        if (status == null) return -1;
+        switch (status.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "TENTATIVE":
+                return CalendarContract.Events.STATUS_TENTATIVE;
+            case "CONFIRMED":
+                return CalendarContract.Events.STATUS_CONFIRMED;
+            case "CANCELLED":
+                return CalendarContract.Events.STATUS_CANCELED;
+            default:
+                return -1;
+        }
+    }
+
+    /**
+     * Maps a {@link CalendarContract.Events} status constant to an iCalendar STATUS value.
+     *
+     * @return the iCalendar value, or null if the status is unknown
+     */
+    public static String statusToIcal(int status) {
+        switch (status) {
+            case CalendarContract.Events.STATUS_TENTATIVE:
+                return "TENTATIVE";
+            case CalendarContract.Events.STATUS_CONFIRMED:
+                return "CONFIRMED";
+            case CalendarContract.Events.STATUS_CANCELED:
+                return "CANCELLED";
+            default:
+                return null;
+        }
     }
 
     /**

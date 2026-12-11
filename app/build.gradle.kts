@@ -24,8 +24,8 @@ android {
 	defaultConfig {
 		minSdk = 24
 		targetSdk = 37
-		versionCode = 58
-		versionName = "1.0.58"
+		versionCode = 59
+		versionName = "1.0.59"
 		applicationId = "ws.xsoh.etar"
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
@@ -132,6 +132,7 @@ dependencies {
     implementation(libs.androidx.concurrent.futures)
     testImplementation(libs.junit)
 	testImplementation(libs.androidx.test.runner)
+	androidTestImplementation(libs.androidx.test.runner)
 
 	coreLibraryDesugaring(libs.android.tools.desugar)
 

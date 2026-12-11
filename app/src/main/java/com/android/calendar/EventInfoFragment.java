@@ -604,9 +604,13 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         mReminderChangeListener = new OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Integer prevValue = (Integer) parent.getTag();
-                if (prevValue == null || prevValue != position) {
-                    parent.setTag(position);
+                if (parent != null) {
+                    Integer prevValue = (Integer) parent.getTag();
+                    if (prevValue == null || prevValue != position) {
+                        parent.setTag(position);
+                        mUserModifiedReminders = true;
+                    }
+                } else {
                     mUserModifiedReminders = true;
                 }
             }
@@ -1203,6 +1207,10 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         event.addProperty(VEvent.LOCATION, mEventCursor.getString(EVENT_INDEX_EVENT_LOCATION));
         event.addProperty(VEvent.DESCRIPTION, mEventCursor.getString(EVENT_INDEX_DESCRIPTION));
         event.addProperty(VEvent.SUMMARY, mEventCursor.getString(EVENT_INDEX_TITLE));
+        if (!mEventCursor.isNull(EVENT_INDEX_STATUS)) {
+            event.addProperty(VEvent.STATUS,
+                    IcalendarUtils.statusToIcal(mEventCursor.getInt(EVENT_INDEX_STATUS)));
+        }
         event.addOrganizer(new Organizer(mEventOrganizerDisplayName, mEventOrganizerEmail));
 
         // Add Attendees to event
@@ -1321,7 +1329,6 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         intent.putExtra(CalendarContract.Events.TITLE, mEventCursor.getString(EVENT_INDEX_TITLE));
         intent.putExtra(CalendarContract.Events.DESCRIPTION, mEventCursor.getString(EVENT_INDEX_DESCRIPTION));
         intent.putExtra(CalendarContract.Events.EVENT_LOCATION, mEventCursor.getString(EVENT_INDEX_EVENT_LOCATION));
-        intent.putExtra(CalendarContract.Events.ORGANIZER, mEventCursor.getString(EVENT_INDEX_ORGANIZER));
         intent.putExtra(CalendarContract.Events.RRULE, mEventCursor.getString(EVENT_INDEX_RRULE));
         intent.putExtra(CalendarContract.Events.ACCESS_LEVEL, mEventCursor.getInt(EVENT_INDEX_ACCESS_LEVEL));
         intent.putExtra(CalendarContract.Events.AVAILABILITY, mEventCursor.getInt(EVENT_INDEX_AVAILABILITY));
@@ -1489,7 +1496,6 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         ContentValues values = new ContentValues();
         values.put(Events.ORIGINAL_INSTANCE_TIME, mStartMillis);
         values.put(Events.SELF_ATTENDEE_STATUS, status);
-        values.put(Events.STATUS, Events.STATUS_CONFIRMED);
 
         ArrayList<ContentProviderOperation> ops = new ArrayList<ContentProviderOperation>();
         Uri exceptionUri = Uri.withAppendedPath(Events.CONTENT_EXCEPTION_URI,
@@ -1580,10 +1586,21 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
             setTextCommon(view, R.id.title, eventName);
         }
 
-        Integer status = mEventCursor.getInt(EVENT_INDEX_STATUS);
+        int status = Utils.getEventStatus(mEventCursor, EVENT_INDEX_STATUS);
         if (status == Events.STATUS_CANCELED) {
             TextView textView = (TextView) view.findViewById(R.id.title);
             textView.setPaintFlags(textView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        }
+
+        // Status (confirmed is the default and not shown)
+        if (status == Events.STATUS_TENTATIVE) {
+            setTextCommon(view, R.id.event_status, getString(R.string.event_status_tentative));
+            setVisibilityCommon(view, R.id.event_status, View.VISIBLE);
+        } else if (status == Events.STATUS_CANCELED) {
+            setTextCommon(view, R.id.event_status, getString(R.string.event_status_canceled));
+            setVisibilityCommon(view, R.id.event_status, View.VISIBLE);
+        } else {
+            setVisibilityCommon(view, R.id.event_status, View.GONE);
         }
 
         // When

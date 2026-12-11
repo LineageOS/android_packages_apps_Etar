@@ -53,6 +53,7 @@ import com.android.calendar.calendarcommon2.Time;
 import com.android.calendar.common.Rfc822Validator;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -346,6 +347,13 @@ public class EditEventHelper {
 
         ContentValues values = getContentValuesFromModel(model);
 
+        if (originalModel != null && model.mEventStatus != originalModel.mEventStatus
+                && model.mEventStatus == Events.STATUS_CANCELED && !model.canBeCanceled()) {
+            // A canceled recurring event or exception would disappear, keep the old status
+            model.mEventStatus = originalModel.mEventStatus;
+            values = getContentValuesFromModel(model);
+        }
+
         if (model.mUri != null && originalModel == null) {
             Log.e(TAG, "Existing event but no originalModel provided. Aborting save.");
             return false;
@@ -363,7 +371,6 @@ public class EditEventHelper {
         if (uri == null) {
             // Add hasAttendeeData for a new event
             values.put(Events.HAS_ATTENDEE_DATA, 1);
-            values.put(Events.STATUS, Events.STATUS_CONFIRMED);
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
                     Events.CONTENT_URI).withValues(values);
@@ -387,12 +394,28 @@ public class EditEventHelper {
             forceSaveReminders = true;
         } else if (TextUtils.isEmpty(model.mRrule) && TextUtils.isEmpty(originalModel.mRrule)) {
             // Simple update to a non-recurring event
+            ContentValues timeValues = getTimeValues(values);
             checkTimeDependentFields(originalModel, model, values, modifyWhich);
+            boolean statusChanged = model.mEventStatus != originalModel.mEventStatus;
+            if (!statusChanged) {
+                values.remove(Events.STATUS);
+            }
             ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
+            if (statusChanged && (model.mEventStatus == Events.STATUS_CANCELED
+                    || originalModel.mEventStatus == Events.STATUS_CANCELED)) {
+                // The CalendarProvider deletes all instances of an event that is updated to
+                // STATUS_CANCELED and only recreates them when time fields are updated. Set the
+                // times again in a separate update, so that the event stays visible (drawn as
+                // canceled), or reappears when it is no longer canceled.
+                ops.add(ContentProviderOperation.newUpdate(uri).withValues(timeValues).build());
+            }
 
         } else if (TextUtils.isEmpty(originalModel.mRrule)) {
             // This event was changed from a non-repeating event to a
             // repeating event.
+            if (model.mEventStatus == originalModel.mEventStatus) {
+                values.remove(Events.STATUS);
+            }
             ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
 
         } else if (modifyWhich == MODIFY_SELECTED) {
@@ -403,7 +426,6 @@ public class EditEventHelper {
             values.put(Events.ORIGINAL_INSTANCE_TIME, begin);
             boolean allDay = originalModel.mAllDay;
             values.put(Events.ORIGINAL_ALL_DAY, allDay ? 1 : 0);
-            values.put(Events.STATUS, originalModel.mEventStatus);
 
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
@@ -426,12 +448,14 @@ public class EditEventHelper {
                     updatePastEvents(ops, originalModel, model.mOriginalStart);
                 }
                 eventIdIndex = ops.size();
-                values.put(Events.STATUS, originalModel.mEventStatus);
                 ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(values)
                         .build());
             } else {
                 if (isFirstEventInSeries(model, originalModel)) {
                     checkTimeDependentFields(originalModel, model, values, modifyWhich);
+                    if (model.mEventStatus == originalModel.mEventStatus) {
+                        values.remove(Events.STATUS);
+                    }
                     ContentProviderOperation.Builder b = ContentProviderOperation.newUpdate(uri)
                             .withValues(values);
                     ops.add(b.build());
@@ -449,7 +473,6 @@ public class EditEventHelper {
 
                     // Create a new event with the user-modified fields
                     eventIdIndex = ops.size();
-                    values.put(Events.STATUS, originalModel.mEventStatus);
                     ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(
                             values).build());
                 }
@@ -471,6 +494,9 @@ public class EditEventHelper {
                 forceSaveReminders = true;
             } else {
                 checkTimeDependentFields(originalModel, model, values, modifyWhich);
+                if (model.mEventStatus == originalModel.mEventStatus) {
+                    values.remove(Events.STATUS);
+                }
                 ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
             }
         }
@@ -550,45 +576,47 @@ public class EditEventHelper {
                 }
             } else {
                 // User is NOT the organizer.
-                if (!TextUtils.isEmpty(model.mOrganizer) && Utils.isValidEmail(model.mOrganizer)
-                        && !model.mOrganizer.equalsIgnoreCase(ownerEmail)) {
-                    values.clear();
-                    values.put(Attendees.ATTENDEE_EMAIL, model.mOrganizer);
-                    values.put(Attendees.ATTENDEE_NAME, !TextUtils.isEmpty(model.mOrganizerDisplayName) ? model.mOrganizerDisplayName : model.mOrganizer);
-                    values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ORGANIZER);
-                    values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
-                    values.put(Attendees.ATTENDEE_STATUS, Attendees.ATTENDEE_STATUS_ACCEPTED);
+                if (model.mAttendeesList.size() != 0) {
+                    if (!TextUtils.isEmpty(model.mOrganizer) && Utils.isValidEmail(model.mOrganizer)
+                            && !model.mOrganizer.equalsIgnoreCase(ownerEmail)) {
+                        values.clear();
+                        values.put(Attendees.ATTENDEE_EMAIL, model.mOrganizer);
+                        values.put(Attendees.ATTENDEE_NAME, !TextUtils.isEmpty(model.mOrganizerDisplayName) ? model.mOrganizerDisplayName : model.mOrganizer);
+                        values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ORGANIZER);
+                        values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
+                        values.put(Attendees.ATTENDEE_STATUS, Attendees.ATTENDEE_STATUS_ACCEPTED);
 
-                    if (newEvent) {
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
-                        b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
-                    } else {
-                        values.put(Attendees.EVENT_ID, model.mId);
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
+                        if (newEvent) {
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                            b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
+                        } else {
+                            values.put(Attendees.EVENT_ID, model.mId);
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                        }
+                        ops.add(b.build());
                     }
-                    ops.add(b.build());
-                }
 
-                if (Utils.isValidEmail(ownerEmail)) {
-                    values.clear();
-                    values.put(Attendees.ATTENDEE_EMAIL, ownerEmail);
-                    values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ATTENDEE);
-                    values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
-                    int status = model.mSelfAttendeeStatus != -1 ? model.mSelfAttendeeStatus : Attendees.ATTENDEE_STATUS_ACCEPTED;
-                    values.put(Attendees.ATTENDEE_STATUS, status);
+                    if (Utils.isValidEmail(ownerEmail)) {
+                        values.clear();
+                        values.put(Attendees.ATTENDEE_EMAIL, ownerEmail);
+                        values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ATTENDEE);
+                        values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
+                        int status = model.mSelfAttendeeStatus != -1 ? model.mSelfAttendeeStatus : Attendees.ATTENDEE_STATUS_ACCEPTED;
+                        values.put(Attendees.ATTENDEE_STATUS, status);
 
-                    if (newEvent) {
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
-                        b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
-                    } else {
-                        values.put(Attendees.EVENT_ID, model.mId);
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
+                        if (newEvent) {
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                            b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
+                        } else {
+                            values.put(Attendees.EVENT_ID, model.mId);
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                        }
+                        ops.add(b.build());
                     }
-                    ops.add(b.build());
                 }
             }
         } else if (hasAttendeeData &&
@@ -827,6 +855,21 @@ public class EditEventHelper {
     // TODO think about how useful this is. Probably check if our event has
     // changed early on and either update all or nothing. Should still do the if
     // MODIFY_ALL bit.
+    /**
+     * Returns a copy of the time-dependent fields in the given values.
+     */
+    private static ContentValues getTimeValues(ContentValues values) {
+        ContentValues timeValues = new ContentValues(values);
+        List<String> timeKeys = Arrays.asList(Events.DTSTART, Events.DTEND, Events.DURATION,
+                Events.ALL_DAY, Events.RRULE, Events.EVENT_TIMEZONE);
+        for (String key : values.keySet()) {
+            if (!timeKeys.contains(key)) {
+                timeValues.remove(key);
+            }
+        }
+        return timeValues;
+    }
+
     void checkTimeDependentFields(CalendarEventModel originalModel, CalendarEventModel model,
             ContentValues values, int modifyWhich) {
         long oldBegin = model.mOriginalStart;
@@ -1041,10 +1084,14 @@ public class EditEventHelper {
         // Insert the new reminders, if any
         for (int i = 0; i < len; i++) {
             ReminderEntry re = reminders.get(i);
+            int method = re.getMethod();
+            if (method == Reminders.METHOD_DEFAULT) {
+                method = Reminders.METHOD_ALERT;
+            }
 
             values.clear();
             values.put(Reminders.MINUTES, re.getMinutes());
-            values.put(Reminders.METHOD, re.getMethod());
+            values.put(Reminders.METHOD, method);
             values.put(Reminders.EVENT_ID, eventId);
             b = ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValues(values);
             ops.add(b.build());
@@ -1085,10 +1132,14 @@ public class EditEventHelper {
         // Insert the new reminders, if any
         for (int i = 0; i < len; i++) {
             ReminderEntry re = reminders.get(i);
+            int method = re.getMethod();
+            if (method == Reminders.METHOD_DEFAULT) {
+                method = Reminders.METHOD_ALERT;
+            }
 
             values.clear();
             values.put(Reminders.MINUTES, re.getMinutes());
-            values.put(Reminders.METHOD, re.getMethod());
+            values.put(Reminders.METHOD, method);
             b = ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValues(values);
             b.withValueBackReference(Reminders.EVENT_ID, eventIdIndex);
             ops.add(b.build());
@@ -1287,7 +1338,8 @@ public class EditEventHelper {
         model.setEventColor(Utils.getDisplayColorFromColor(context, rawEventColor));
 
         model.mAccessLevel = accessLevel;
-        model.mEventStatus = cursor.getInt(EVENT_INDEX_EVENT_STATUS);
+        model.mEventStatus = cursor.isNull(EVENT_INDEX_EVENT_STATUS)
+                ? CalendarEventModel.EVENT_STATUS_NONE : cursor.getInt(EVENT_INDEX_EVENT_STATUS);
 
         boolean hasRRule = !TextUtils.isEmpty(rRule);
 
@@ -1479,13 +1531,20 @@ public class EditEventHelper {
 
         int accessLevel = model.mAccessLevel;
         values.put(Events.ACCESS_LEVEL, accessLevel);
-        values.put(Events.STATUS, model.mEventStatus);
+        // "No status" is not written at all: new events then get a NULL status, existing events
+        // keep theirs. Explicitly writing NULL would crash the CalendarProvider on updates.
+        if (model.mEventStatus != CalendarEventModel.EVENT_STATUS_NONE) {
+            values.put(Events.STATUS, model.mEventStatus);
+        }
         if (model.isEventColorInitialized()) {
             if (model.getEventColor() == model.getCalendarColor()) {
                 values.put(Events.EVENT_COLOR_KEY, NO_EVENT_COLOR);
             } else {
                 values.put(Events.EVENT_COLOR_KEY, model.getEventColorKey());
             }
+        } else if (model.mId != -1) {
+            // The color was dropped (e.g. calendar changed): clear a previously stored event color
+            values.put(Events.EVENT_COLOR_KEY, NO_EVENT_COLOR);
         }
         return values;
     }
