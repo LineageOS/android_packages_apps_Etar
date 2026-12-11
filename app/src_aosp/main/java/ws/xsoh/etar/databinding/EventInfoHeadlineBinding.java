@@ -36,6 +36,9 @@ public final class EventInfoHeadlineBinding implements ViewBinding {
   public final LinearLayout eventInfoHeadline;
 
   @NonNull
+  public final TextView eventStatus;
+
+  @NonNull
   public final TextView title;
 
   @NonNull
@@ -49,14 +52,16 @@ public final class EventInfoHeadlineBinding implements ViewBinding {
 
   private EventInfoHeadlineBinding(@NonNull LinearLayout rootView, @NonNull Button changeColor,
       @NonNull Button delete, @NonNull Button edit, @NonNull LinearLayout eventInfoButtonsContainer,
-      @NonNull LinearLayout eventInfoHeadline, @NonNull TextView title,
-      @NonNull TextView whenDatetime, @NonNull TextView whenRepeat, @NonNull TextView where) {
+      @NonNull LinearLayout eventInfoHeadline, @NonNull TextView eventStatus,
+      @NonNull TextView title, @NonNull TextView whenDatetime, @NonNull TextView whenRepeat,
+      @NonNull TextView where) {
     this.rootView = rootView;
     this.changeColor = changeColor;
     this.delete = delete;
     this.edit = edit;
     this.eventInfoButtonsContainer = eventInfoButtonsContainer;
     this.eventInfoHeadline = eventInfoHeadline;
+    this.eventStatus = eventStatus;
     this.title = title;
     this.whenDatetime = whenDatetime;
     this.whenRepeat = whenRepeat;
@@ -116,6 +121,12 @@ public final class EventInfoHeadlineBinding implements ViewBinding {
 
       LinearLayout eventInfoHeadline = (LinearLayout) rootView;
 
+      id = R.id.event_status;
+      TextView eventStatus = ViewBindings.findChildViewById(rootView, id);
+      if (eventStatus == null) {
+        break missingId;
+      }
+
       id = R.id.title;
       TextView title = ViewBindings.findChildViewById(rootView, id);
       if (title == null) {
@@ -141,7 +152,8 @@ public final class EventInfoHeadlineBinding implements ViewBinding {
       }
 
       return new EventInfoHeadlineBinding((LinearLayout) rootView, changeColor, delete, edit,
-          eventInfoButtonsContainer, eventInfoHeadline, title, whenDatetime, whenRepeat, where);
+          eventInfoButtonsContainer, eventInfoHeadline, eventStatus, title, whenDatetime,
+          whenRepeat, where);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

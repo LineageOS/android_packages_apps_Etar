@@ -74,6 +74,9 @@ public final class EventInfoDialogBinding implements ViewBinding {
   public final ScrollView eventInfoScrollView;
 
   @NonNull
+  public final TextView eventStatus;
+
+  @NonNull
   public final Button launchCustomAppButton;
 
   @NonNull
@@ -141,14 +144,14 @@ public final class EventInfoDialogBinding implements ViewBinding {
       @NonNull LinearLayout eventInfoButtonsContainer, @NonNull TextView eventInfoErrorMsg,
       @NonNull LinearLayout eventInfoHeadline, @NonNull RelativeLayout eventInfoLoadingMsg,
       @NonNull ProgressBar eventInfoProgressBar, @NonNull ScrollView eventInfoScrollView,
-      @NonNull Button launchCustomAppButton, @NonNull LinearLayout launchCustomAppContainer,
-      @NonNull AttendeesView longAttendeeList, @NonNull TextView organizer,
-      @NonNull LinearLayout organizerContainer, @NonNull TextView organizerLabel,
-      @NonNull Button reminderAdd, @NonNull LinearLayout reminderItemsContainer,
-      @NonNull LinearLayout remindersRow, @NonNull LinearLayout responseContainer,
-      @NonNull TextView responseLabel, @NonNull RadioButton responseMaybe,
-      @NonNull RadioButton responseNo, @NonNull RadioGroup responseValue,
-      @NonNull RadioButton responseYes, @NonNull TextView title,
+      @NonNull TextView eventStatus, @NonNull Button launchCustomAppButton,
+      @NonNull LinearLayout launchCustomAppContainer, @NonNull AttendeesView longAttendeeList,
+      @NonNull TextView organizer, @NonNull LinearLayout organizerContainer,
+      @NonNull TextView organizerLabel, @NonNull Button reminderAdd,
+      @NonNull LinearLayout reminderItemsContainer, @NonNull LinearLayout remindersRow,
+      @NonNull LinearLayout responseContainer, @NonNull TextView responseLabel,
+      @NonNull RadioButton responseMaybe, @NonNull RadioButton responseNo,
+      @NonNull RadioGroup responseValue, @NonNull RadioButton responseYes, @NonNull TextView title,
       @NonNull ExpandableTextviewBinding url, @NonNull TextView whenDatetime,
       @NonNull TextView whenRepeat, @NonNull TextView where) {
     this.rootView = rootView;
@@ -167,6 +170,7 @@ public final class EventInfoDialogBinding implements ViewBinding {
     this.eventInfoLoadingMsg = eventInfoLoadingMsg;
     this.eventInfoProgressBar = eventInfoProgressBar;
     this.eventInfoScrollView = eventInfoScrollView;
+    this.eventStatus = eventStatus;
     this.launchCustomAppButton = launchCustomAppButton;
     this.launchCustomAppContainer = launchCustomAppContainer;
     this.longAttendeeList = longAttendeeList;
@@ -307,6 +311,12 @@ public final class EventInfoDialogBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.event_status;
+      TextView eventStatus = ViewBindings.findChildViewById(rootView, id);
+      if (eventStatus == null) {
+        break missingId;
+      }
+
       id = R.id.launch_custom_app_button;
       Button launchCustomAppButton = ViewBindings.findChildViewById(rootView, id);
       if (launchCustomAppButton == null) {
@@ -431,11 +441,11 @@ public final class EventInfoDialogBinding implements ViewBinding {
       return new EventInfoDialogBinding((FrameLayout) rootView, calendarContainer, calendarLabel,
           calendarName, changeColor, delete, binding_description, edit, emailAttendeesButton,
           emailAttendeesContainer, eventInfoButtonsContainer, eventInfoErrorMsg, eventInfoHeadline,
-          eventInfoLoadingMsg, eventInfoProgressBar, eventInfoScrollView, launchCustomAppButton,
-          launchCustomAppContainer, longAttendeeList, organizer, organizerContainer, organizerLabel,
-          reminderAdd, reminderItemsContainer, remindersRow, responseContainer, responseLabel,
-          responseMaybe, responseNo, responseValue, responseYes, title, binding_url, whenDatetime,
-          whenRepeat, where);
+          eventInfoLoadingMsg, eventInfoProgressBar, eventInfoScrollView, eventStatus,
+          launchCustomAppButton, launchCustomAppContainer, longAttendeeList, organizer,
+          organizerContainer, organizerLabel, reminderAdd, reminderItemsContainer, remindersRow,
+          responseContainer, responseLabel, responseMaybe, responseNo, responseValue, responseYes,
+          title, binding_url, whenDatetime, whenRepeat, where);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

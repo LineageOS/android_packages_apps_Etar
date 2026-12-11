@@ -88,6 +88,12 @@ public final class EditEventAllBinding implements ViewBinding {
   public final TextView endTimeHomeTz;
 
   @NonNull
+  public final Spinner eventStatus;
+
+  @NonNull
+  public final ImageView eventStatusIcon;
+
+  @NonNull
   public final LinearLayout fromRowHomeTz;
 
   @NonNull
@@ -214,6 +220,9 @@ public final class EditEventAllBinding implements ViewBinding {
   public final View view7;
 
   @NonNull
+  public final View viewEventStatus;
+
+  @NonNull
   public final Spinner visibility;
 
   @NonNull
@@ -243,6 +252,7 @@ public final class EditEventAllBinding implements ViewBinding {
       @NonNull ImageView descriptionIcon, @NonNull TextInputLayout descriptionRow,
       @NonNull ConstraintLayout editEventAll, @NonNull Button endDate,
       @NonNull TextView endDateHomeTz, @NonNull Button endTime, @NonNull TextView endTimeHomeTz,
+      @NonNull Spinner eventStatus, @NonNull ImageView eventStatusIcon,
       @NonNull LinearLayout fromRowHomeTz, @NonNull ImageView imageView,
       @NonNull MaterialSwitch isAllDay, @NonNull TextView isAllDayLabel,
       @NonNull AutoCompleteTextView location, @NonNull TextView organizer,
@@ -259,9 +269,9 @@ public final class EditEventAllBinding implements ViewBinding {
       @NonNull TextInputEditText title, @NonNull LinearLayout toRowHomeTz, @NonNull EditText url,
       @NonNull ImageView urlIcon, @NonNull TextInputLayout urlRow, @NonNull View view,
       @NonNull View view1, @NonNull View view2, @NonNull View view3, @NonNull View view4,
-      @NonNull View view5, @NonNull View view6, @NonNull View view7, @NonNull Spinner visibility,
-      @NonNull ImageView visibilityIcon, @NonNull TextView when, @NonNull TextView whenLabel,
-      @NonNull LinearLayout whenRow, @NonNull ImageView whereIcon,
+      @NonNull View view5, @NonNull View view6, @NonNull View view7, @NonNull View viewEventStatus,
+      @NonNull Spinner visibility, @NonNull ImageView visibilityIcon, @NonNull TextView when,
+      @NonNull TextView whenLabel, @NonNull LinearLayout whenRow, @NonNull ImageView whereIcon,
       @NonNull TextInputLayout whereRow) {
     this.rootView = rootView;
     this.addAttendeesGroup = addAttendeesGroup;
@@ -282,6 +292,8 @@ public final class EditEventAllBinding implements ViewBinding {
     this.endDateHomeTz = endDateHomeTz;
     this.endTime = endTime;
     this.endTimeHomeTz = endTimeHomeTz;
+    this.eventStatus = eventStatus;
+    this.eventStatusIcon = eventStatusIcon;
     this.fromRowHomeTz = fromRowHomeTz;
     this.imageView = imageView;
     this.isAllDay = isAllDay;
@@ -324,6 +336,7 @@ public final class EditEventAllBinding implements ViewBinding {
     this.view5 = view5;
     this.view6 = view6;
     this.view7 = view7;
+    this.viewEventStatus = viewEventStatus;
     this.visibility = visibility;
     this.visibilityIcon = visibilityIcon;
     this.when = when;
@@ -465,6 +478,18 @@ public final class EditEventAllBinding implements ViewBinding {
       id = R.id.end_time_home_tz;
       TextView endTimeHomeTz = ViewBindings.findChildViewById(rootView, id);
       if (endTimeHomeTz == null) {
+        break missingId;
+      }
+
+      id = R.id.event_status;
+      Spinner eventStatus = ViewBindings.findChildViewById(rootView, id);
+      if (eventStatus == null) {
+        break missingId;
+      }
+
+      id = R.id.event_status_icon;
+      ImageView eventStatusIcon = ViewBindings.findChildViewById(rootView, id);
+      if (eventStatusIcon == null) {
         break missingId;
       }
 
@@ -720,6 +745,12 @@ public final class EditEventAllBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.view_event_status;
+      View viewEventStatus = ViewBindings.findChildViewById(rootView, id);
+      if (viewEventStatus == null) {
+        break missingId;
+      }
+
       id = R.id.visibility;
       Spinner visibility = ViewBindings.findChildViewById(rootView, id);
       if (visibility == null) {
@@ -765,14 +796,15 @@ public final class EditEventAllBinding implements ViewBinding {
       return new EditEventAllBinding((LinearLayout) rootView, addAttendeesGroup, addAttendeesRow,
           attendees, attendeesIcon, availability, availabilityIcon, calendarSelectorGroupBackground,
           calendarSelectorGroupIcon, calendarsSpinner, changeColor, description, descriptionIcon,
-          descriptionRow, editEventAll, endDate, endDateHomeTz, endTime, endTimeHomeTz,
-          fromRowHomeTz, imageView, isAllDay, isAllDayLabel, location, organizer, organizerLabel,
-          organizerRow, reminderAdd, reminderIcon, reminderItemsContainer, responseGroup,
-          responseLabel, responseMaybe, responseNo, responseRow, responseValue, responseYes, rrule,
-          rruleIcon, startDate, startDateHomeTz, startTime, startTimeHomeTz, timezoneButton,
-          timezoneButtonRow, timezoneIcon, timezoneTextView, timezoneTextviewRow, title,
-          toRowHomeTz, url, urlIcon, urlRow, view, view1, view2, view3, view4, view5, view6, view7,
-          visibility, visibilityIcon, when, whenLabel, whenRow, whereIcon, whereRow);
+          descriptionRow, editEventAll, endDate, endDateHomeTz, endTime, endTimeHomeTz, eventStatus,
+          eventStatusIcon, fromRowHomeTz, imageView, isAllDay, isAllDayLabel, location, organizer,
+          organizerLabel, organizerRow, reminderAdd, reminderIcon, reminderItemsContainer,
+          responseGroup, responseLabel, responseMaybe, responseNo, responseRow, responseValue,
+          responseYes, rrule, rruleIcon, startDate, startDateHomeTz, startTime, startTimeHomeTz,
+          timezoneButton, timezoneButtonRow, timezoneIcon, timezoneTextView, timezoneTextviewRow,
+          title, toRowHomeTz, url, urlIcon, urlRow, view, view1, view2, view3, view4, view5, view6,
+          view7, viewEventStatus, visibility, visibilityIcon, when, whenLabel, whenRow, whereIcon,
+          whereRow);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));
